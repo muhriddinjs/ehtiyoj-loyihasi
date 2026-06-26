@@ -10,7 +10,11 @@
     "dev:admin": "npm run dev --workspace=apps/admin",
     "dev:mobile": "npm run dev --workspace=apps/mobile",
     "build:api": "npm run build --workspace=apps/api",
-    "build:admin": "npm run build --workspace=apps/admin"
+    "build:admin": "npm run build --workspace=apps/admin",
+    "db:migrate": "powershell -ExecutionPolicy Bypass -File scripts/prisma.ps1 migrate dev",
+    "db:deploy": "powershell -ExecutionPolicy Bypass -File scripts/prisma.ps1 migrate deploy",
+    "db:push": "powershell -ExecutionPolicy Bypass -File scripts/prisma.ps1 db push",
+    "db:studio": "powershell -ExecutionPolicy Bypass -File scripts/prisma.ps1 studio"
   },
   "devDependencies": {
     "turbo": "^2.5.4"
