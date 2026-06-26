@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Foydalanuvchi ───────────────────────────────────────────────────────────
+model User {
+  id         Int       @id @default(autoincrement())
+  telegramId BigInt?   @unique
+  firstName  String
+  lastName   String?
+  username   String?
+  createdAt  DateTime  @default(now())
+  lastSeen   DateTime  @default(now())
+
+  ratings    Rating[]
+  comments   Comment[]
+  reports    Report[]
+}
+
+// ─── Joy (hojatxona yoki masjid) ─────────────────────────────────────────────
+model Place {
+  id           Int         @id @default(autoincrement())
+  type         PlaceType
+  name         String
+  lat          Float
+  lon          Float
+  address      String?
+  phone        String?
+  openingHours String?
+  website      String?
+  status       PlaceStatus @default(approved)
+  osmId        BigInt?     @unique
+
+  ratings      Rating[]
+  comments     Comment[]
+  reports      Report[]
+
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+// ─── Taklif ──────────────────────────────────────────────────────────────────
+model Suggestion {
+  id        Int         @id @default(autoincrement())
+  type      PlaceType
+  name      String
+  note      String?
+  lat       Float?
+  lon       Float?
+  status    PlaceStatus @default(pending)
+  createdAt DateTime    @default(now())
+}
+
+// ─── Baho (1-5 yulduz) ───────────────────────────────────────────────────────
+model Rating {
+  id        Int      @id @default(autoincrement())
+  place     Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId   Int
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  score     Int
+  createdAt DateTime @default(now())
+
+  @@unique([placeId, userId])
+}
+
+// ─── Izoh ────────────────────────────────────────────────────────────────────
+model Comment {
+  id        Int      @id @default(autoincrement())
+  place     Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId   Int
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  text      String
+  createdAt DateTime @default(now())
+}
+
+// ─── Shikoyat ─────────────────────────────────────────────────────────────────
+model Report {
+  id        Int      @id @default(autoincrement())
+  place     Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId   Int
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+// ─── Admin ────────────────────────────────────────────────────────────────────
+model Admin {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+enum PlaceType {
+  toilet
+  mosque
+}
+
+enum PlaceStatus {
+  pending
+  approved
+  rejected
+}
